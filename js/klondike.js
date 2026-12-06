@@ -8,11 +8,11 @@ export class KlondikeGame extends SolitaireGame {
         this.dealThree = options.dealThree || false;
         this.maxRedeal = options.maxRedeal ?? 3;
         this.kingsOnly = options.kingsOnly ?? true;
-        this.redealCount = 0;
+        this.redealCount = 1;
     }
 
     setup() {
-        this.redealCount = 0;
+        this.redealCount = 1;
         // Tworzymy sloty
         this.stock = new Pile('stock');
         this.waste = new Pile('waste');
