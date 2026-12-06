@@ -3,6 +3,7 @@ export class DomController {
         this.game = game;
         this.view = view;
         this.setupEventListeners();
+        this.updateUndo();
     }
 
     setupEventListeners() {
@@ -27,11 +28,15 @@ export class DomController {
         document.getElementById('new-game').addEventListener('click', () => {
             this.handleNewGame();
         });
+        document.getElementById('undo').addEventListener('click', () => {
+            this.handleUndo();
+        });
     }
 
     handleStockClick() {
         if (this.game.dealFromStock()) {
             this.view.clearSelection();
+            this.updateUndo();
             this.view.render();
         }
     }
@@ -127,6 +132,7 @@ export class DomController {
         if (this.game.move(cards, fromPile, targetPile)) {
             this.view.clearSelection();
             this.view.render();
+            this.updateUndo();
 
             // Sprawdź wygraną
             if (this.game.isWon()) {
@@ -144,5 +150,19 @@ export class DomController {
             this.view.clearSelection();
             this.view.render();
         }
+    }
+
+    updateUndo()
+    {
+        const state = this.game.getState();
+        const undoButton = document.getElementById('undo')
+        undoButton.disabled = !state.canUndo;
+    }
+
+    handleUndo() {
+        this.game.undo();
+        this.updateUndo();
+        this.view.clearSelection();
+        this.view.render();
     }
 }

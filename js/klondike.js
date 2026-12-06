@@ -9,10 +9,12 @@ export class KlondikeGame extends SolitaireGame {
         this.maxRedeal = options.maxRedeal ?? 3;
         this.kingsOnly = options.kingsOnly ?? true;
         this.redealCount = 1;
+        this.history = [];
     }
 
     setup() {
         this.redealCount = 1;
+        this.history = [];
         // Tworzymy sloty
         this.stock = new Pile('stock');
         this.waste = new Pile('waste');
@@ -114,6 +116,8 @@ export class KlondikeGame extends SolitaireGame {
 
         if (!this.canMove(cards, fromPile, toPile)) return false;
 
+        this.saveState();
+
         // Odwracamy kolejność przy dodawaniu do stosu (adapter)
         const cardsToAdd = [...cards].reverse();
 
@@ -140,6 +144,7 @@ export class KlondikeGame extends SolitaireGame {
         if (this.stock.isEmpty()) {
             // Redeal - przerzucamy waste → stock
             if (this.maxRedeal === -1 || this.redealCount < this.maxRedeal) {
+                this.saveState();
                 while (!this.waste.isEmpty()) {
                     const card = this.waste.cards.pop();
                     card.visible = false;
@@ -150,6 +155,8 @@ export class KlondikeGame extends SolitaireGame {
             }
             return false;
         }
+
+        this.saveState();
 
         // Dobieramy karty
         for (let i = 0; i < count && !this.stock.isEmpty(); i++) {
@@ -176,7 +183,8 @@ export class KlondikeGame extends SolitaireGame {
             redealCount: this.redealCount,
             maxRedeal: this.maxRedeal,
             canDeal: !this.stock.isEmpty() ||
-                (this.maxRedeal === -1 || this.redealCount < this.maxRedeal)
+                (this.maxRedeal === -1 || this.redealCount < this.maxRedeal),
+            canUndo: this.canUndo()
         };
     }
 
@@ -242,6 +250,49 @@ export class KlondikeGame extends SolitaireGame {
         }
 
         return Math.max(1, count);
+    }
+
+    cloneCards(cards) {
+        return cards.map(c => {
+            const nc = new Card(c.suit, c.value);
+            nc.visible = c.visible;
+            return nc;
+        });
+    }
+
+    snapshot() {
+        return {
+            stock: this.cloneCards(this.stock.cards),
+            waste: this.cloneCards(this.waste.cards),
+            foundations: this.foundations.map(f => this.cloneCards(f.cards)),
+            tableau: this.tableau.map(t => this.cloneCards(t.cards)),
+            score: this.score,
+            redealCount: this.redealCount
+        };
+    }
+
+    restoreState(snapshot) {
+        this.stock.cards = snapshot.stock;
+        this.waste.cards = snapshot.waste;
+        this.foundations.forEach((f, i) => f.cards = snapshot.foundations[i]);
+        this.tableau.forEach((t, i) => t.cards = snapshot.tableau[i]);
+        this.score = snapshot.score;
+        this.redealCount = snapshot.redealCount;
+    }
+
+    saveState() {
+        this.history.push(this.snapshot());
+    }
+
+    undo() {
+        if (!this.canUndo()) return false;
+        const snapshot = this.history.pop();
+        this.restoreState(snapshot);
+        return true;
+    }
+
+    canUndo() {
+        return this.history.length > 0;
     }
 
     serialize() {

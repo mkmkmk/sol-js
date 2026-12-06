@@ -144,7 +144,7 @@ body {
     margin-right: 20px;
 }
 
-#new-game {
+.button {
     background: #4caf50;
     color: white;
     border: none;
@@ -156,12 +156,18 @@ body {
     transition: background 0.2s;
 }
 
-#new-game:hover {
+.button:hover {
     background: #45a049;
 }
 
-#new-game:active {
+.button:active {
     background: #3d8b40;
+}
+
+.button:disabled {
+    background-color: #cccccc;
+    color: #666666;
+    cursor: not-allowed;
 }
 
 .card-corner {
