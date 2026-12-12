@@ -3,12 +3,46 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Klondike Solitaire in JavaScript",
-  "main": "js/node-main.js",
+  "main": "main.cjs",
   "scripts": {
-    "start": "node js/node-main.js",
+    "start": "electron .",
+    "build": "electron-builder",
+    "start-cli": "node js/node-main.js",
     "dev": "nodemon js/node-main.js"
   },
-  "keywords": ["solitaire", "klondike", "game"],
-  "author": "",
-  "license": "GPL-3.0"
+  "keywords": [
+    "solitaire",
+    "klondike",
+    "game"
+  ],
+  "author": {
+    "name": "m.k.",
+    "email": "mk@op.pl"
+  },
+  "license": "GPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mkmkmk/sol-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mkmkmk/sol-js/issues"
+  },
+  "homepage": "https://github.com/mkmkmk/sol-js#readme",
+  "dependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.klondike-solitaire.app",
+    "productName": "klondike-solitaire",
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Game"
+    }
+  }
 }
